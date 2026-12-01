@@ -43,14 +43,16 @@ public class CarController {
             @PathVariable String id,
             @RequestBody Car car
     ) {
-        if (!carRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
+        return carRepository.findById(id)
+                .map(existingCar -> {
+                    existingCar.setBrand(car.getBrand());
+                    existingCar.setModel(car.getModel());
+                    existingCar.setYear(car.getYear());
 
-        car.setId(id);
-        Car updatedCar = carRepository.save(car);
-
-        return ResponseEntity.ok(updatedCar);
+                    Car updatedCar = carRepository.save(existingCar);
+                    return ResponseEntity.ok(updatedCar);
+                })
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @PreAuthorize("hasRole('SUPERUSER')")
